@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charge Your Future with EVs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght=400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles for futuristic look */
+        :root {
+            --primary: #4ade80; /* Tailwind green-400 */
+            --secondary: #1f2937; /* Tailwind gray-800 */
+            --text-main: #f9fafb; /* Tailwind gray-50 */
+            --bg-dark: #0f172a; /* Tailwind slate-900 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+        .container {
+            width: 100%;
+            max-width: 420px; /* Mobile focused */
+            background-color: var(--secondary);
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            padding: 1.5rem;
+            animation: fadeIn 0.8s ease-out;
+        }
+        .orbitron {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--primary);
+        }
+        .btn {
+            background-color: var(--primary);
+            color: var(--bg-dark);
+            font-weight: 700;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            font-size: 1rem;
+            width: 100%;
+        }
+        .btn:hover {
+            background-color: #22c55e; /* green-500 */
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.3);
+            transform: translateY(-1px);
+        }
+        .btn:disabled {
+            background-color: #6b7280; /* gray-500 */
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+        .stage {
+            display: none;
+        }
+        .stage.active {
+            display: block;
+        }
+        .quiz-option {
+            background-color: #374151; /* gray-700 */
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .quiz-option:hover {
+            background-color: #4b5563; /* gray-600 */
+        }
+        .quiz-option.selected {
+            border: 3px solid var(--primary);
+            box-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+        }
+        .quiz-option.correct {
+            background-color: #10b981; /* emerald-500 */
+            color: var(--bg-dark);
+        }
+        .quiz-option.incorrect {
+            background-color: #ef4444; /* red-500 */
+            color: var(--bg-dark);
+        }
+        .certificate {
+            border: 5px double var(--primary);
+            background: linear-gradient(135deg, #1f2937, #111827);
+            padding: 2rem 1rem;
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .superpower-card {
+            background-color: #374151;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        /* Mobile-first adjustments for better touch targets */
+        .quiz-option {
+            min-height: 56px;
+            display: flex;
+            align-items: center;
+        }
+        /* Spinner */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 1.5rem;
+            height: 1.5rem;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app" class="container">
+    
+    <!-- STAGE 0: Welcome and Interaction Point -->
+    <div id="stage-0" class="stage active">
+        <div class="text-center p-8">
+            <h1 class="text-4xl font-bold mb-8 orbitron text-primary">
+                'TEAM TRIONIX'
+            </h1>
+            <h2 class="text-2xl font-semibold text-gray-200">
+                welcomes you!
+            </h2>
+            <p id="welcome-message" class="mt-4 text-sm text-gray-400">
+                <span id="welcome-status">Preparing mission data...</span>
+            </p>
+        </div>
+        <audio id="ev-audio-welcome" src="" class="hidden"></audio>
+        <button id="welcome-start-button" class="btn mt-8" onclick="handleWelcomeStart()" disabled>
+            Tap to Start Mission
+        </button>
+    </div>
+
+    <!-- STAGE 1: Name Input -->
+    <div id="stage-1" class="stage">
+        <h1 class="text-3xl font-bold mb-4 text-center orbitron">Charge Your Future!</h1>
+        <p class="text-lg text-center mb-6">Welcome, future EV Enthusiast! Your journey starts here.</p>
+
+        <p class="text-center text-sm text-gray-400 mb-6">
+            Presented by **Team Trionix**, GCE Jalgaon.
+        </p>
+
+        <label for="nameInput" class="block mb-2 font-semibold">Enter your Name (for certificate):</label>
+        <input type="text" id="nameInput" placeholder="Your Full Name" class="w-full p-3 mb-6 rounded-lg bg-gray-700 text-text-main border border-gray-600 focus:ring-primary focus:border-primary">
+
+        <h2 class="text-xl font-semibold mb-4 text-center">EV Checkpoint 1.0</h2>
+        <p class="mb-6 text-center">Do you think EVs are the future? Let's see how cool they really are.</p>
+        
+        <button id="start-button" class="btn" onclick="startLearning()">Activate Power-Up</button>
+    </div>
+
+    <!-- STAGE 2: Learning Module (The EV Superpowers) -->
+    <div id="stage-2" class="stage">
+        <h2 class="text-2xl font-bold mb-4 text-center orbitron">EV Superpowers: Unleashed</h2>
+        <p class="mb-6 text-center text-gray-300">EVs aren't just cars; they are engineering marvels. Check out their four secret weapons!</p>
+        
+        <button id="voiceover-button" class="btn mb-2 flex items-center justify-center space-x-2" onclick="playVoiceover()">
+            <svg id="play-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3 22v-20l18 10-18 10z"/>
+            </svg>
+            <div id="loading-spinner" class="spinner hidden"></div>
+            <span id="voice-text">Listen to the Powers (Recommended)</span>
+        </button>
+        <div id="voice-error-message" class="text-center text-sm text-red-400 mb-4 hidden"></div>
+        <audio id="ev-audio-powers" src="" class="hidden"></audio>
+
+        <div class="space-y-4">
+            <div class="superpower-card">
+                <h3 class="text-xl font-bold text-primary mb-2 flex items-center">⚡ Power 1: Instant Torque</h3>
+                <p class="text-gray-200">Ever seen a sports car launch from 0? EVs do it better! Electric motors deliver 100% of their power instantly (zero lag!), giving them mind-blowing acceleration. You are designing rockets on wheels!</p>
+            </div>
+            
+            <div class="superpower-card">
+                <h3 class="text-xl font-bold text-primary mb-2 flex items-center">♻️ Power 2: Regenerative Braking</h3>
+                <p class="text-gray-200">When you slow down, a gasoline car wastes energy as heat. An EV turns its motor into a generator! It captures that energy and puts it back into the battery. It's like having a superpower that lets you recharge while standing still.</p>
+            </div>
+            
+            <div class="superpower-card">
+                <h3 class="text-xl font-bold text-primary mb-2 flex items-center">🤖 Power 3: Engineering Simplicity</h3>
+                <p class="text-gray-200">A combustion engine has hundreds of moving parts. An EV motor has only about 20 parts. Less complexity means less maintenance, more reliability, and radical new design possibilities (like huge front storage spaces—'frunks'!).</p>
+            </div>
+
+            <div class="superpower-card">
+                <h3 class="text-xl font-bold text-primary mb-2 flex items-center">🔋 Power 4: The Skateboard Design</h3>
+                <p class="text-gray-200">The heavy battery pack is laid flat across the car's floor, creating a low center of gravity. This gives EVs incredible stability, making them safer and cornering like true performance machines. This packaging is a game-changer for interior space!</p>
+            </div>
+        </div>
+
+        <p class="mt-8 mb-4 text-center font-bold">Ready to test your knowledge and claim your title?</p>
+        <button class="btn" onclick="startQuiz()">Start EV Power-Test</button>
+    </div>
+
+    <!-- STAGE 3: Quiz -->
+    <div id="stage-3" class="stage">
+        <h2 class="text-2xl font-bold mb-6 text-center orbitron">EV Power-Test: The Challenge</h2>
+        <div id="quiz-area" class="space-y-4">
+            <!-- Quiz questions will be dynamically loaded here -->
+        </div>
+        <button id="submit-quiz" class="btn mt-6" onclick="submitQuiz()" disabled>Submit Answers</button>
+    </div>
+
+    <!-- STAGE 4: Certificate -->
+    <div id="stage-4" class="stage">
+        <h2 class="text-3xl font-bold mb-6 text-center orbitron text-primary">Mission Complete!</h2>
+        
+        <div id="certificate-view" class="certificate">
+            <p class="text-sm font-semibold text-gray-400 mb-2">Presented by</p>
+            <h1 class="text-2xl font-bold mb-4 text-white">TEAM TRIONIX</h1>
+            <h2 class="text-xl font-semibold mb-1 text-gray-300">Officially Certifies That</h2>
+            <p id="cert-name" class="text-5xl font-bold orbitron my-4 text-primary break-words"></p>
+            <h2 class="text-xl font-semibold mb-4 text-gray-300">Has successfully completed the 'Charge Your Future' module and is recognized as an</h2>
+            <div class="inline-block bg-primary text-bg-dark px-6 py-2 rounded-full text-2xl font-extrabold shadow-xl">
+                EV ENTHUSIAST
+            </div>
+            <p class="text-sm mt-6 text-gray-400">Date: <span id="cert-date"></span></p>
+        </div>
+        
+        <p class="mt-6 text-center text-lg font-semibold text-gray-200">Congratulations! We believe you have the potential to build the future of mobility.</p>
+        <audio id="ev-audio-conclusion" src="" class="hidden"></audio>
+        <button class="btn mt-4" onclick="window.print()">Print/Save Certificate</button>
+    </div>
+
+</div>
+
+<script>
+    // --- Application State and Data ---
+    const stages = ['stage-0', 'stage-1', 'stage-2', 'stage-3', 'stage-4'];
+    let currentStage = 0;
+    let userName = '';
+    let isSpeakingPowers = false;
+    let powersAudioUrl = null;
+    let welcomeAudioUrl = null; // Store the generated welcome audio URL
+    
+    // API key is intentionally left empty; Canvas environment handles injection
+    const apiKey = ""; 
+    const ttsModel = "gemini-2.5-flash-preview-tts";
+    const ttsApiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent?key=${apiKey}`;
+
+    const quizQuestions = [
+        { id: 1, question: "What is the key advantage of an electric motor (Power 1) that allows for instant, quick acceleration?", options: ["It uses special racing fuel.", "It delivers 100% of its torque/power instantly (zero lag).", "It has a very large exhaust pipe.", "It only has one gear ratio."], answerIndex: 1, userSelection: null },
+        { id: 2, question: "What EV Superpower (Power 2) converts wasted braking energy back into battery power?", options: ["Kinetic Absorption System", "Reverse Charging Module", "Regenerative Braking", "Power Recapture Clutch"], answerIndex: 2, userSelection: null },
+        { id: 3, question: "The 'Engineering Simplicity' (Power 3) of EVs means their motor has roughly how many moving parts compared to an internal combustion engine?", options: ["Twice as many parts.", "Around 20 parts (far fewer).", "About the same number of parts.", "Exactly 100 parts."], answerIndex: 1, userSelection: null }
+    ];
+
+    // --- Utility Functions (PCM and Base64 Conversion) ---
+    function base64ToArrayBuffer(base64) {
+        const binaryString = atob(base64);
+        const len = binaryString.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+            bytes[i] = binaryString.charCodeAt(i);
+        }
+        return bytes.buffer;
+    }
+
+    function pcmToWav(pcmData, sampleRate) {
+        const numChannels = 1;
+        const sampleRateHz = sampleRate;
+        const bytesPerSample = 2; // 16-bit
+        const blockAlign = numChannels * bytesPerSample;
+        const byteRate = sampleRateHz * blockAlign;
+        
+        const wavBuffer = new ArrayBuffer(44 + pcmData.byteLength);
+        const view = new DataView(wavBuffer);
+        let offset = 0;
+
+        view.setUint32(offset, 0x52494646, false); offset += 4; // "RIFF"
+        view.setUint32(offset, 36 + pcmData.byteLength, true); offset += 4; // ChunkSize
+        view.setUint32(offset, 0x57415645, false); offset += 4; // "WAVE"
+        view.setUint32(offset, 0x666d7420, false); offset += 4; // "fmt "
+        view.setUint32(offset, 16, true); offset += 4; // Subchunk1Size
+        view.setUint16(offset, 1, true); offset += 2; // AudioFormat (1 for PCM)
+        view.setUint16(offset, numChannels, true); offset += 2; // NumChannels
+        view.setUint32(offset, sampleRateHz, true); offset += 4; // SampleRate
+        view.setUint32(offset, byteRate, true); offset += 4; // ByteRate
+        view.setUint16(offset, blockAlign, true); offset += 2; // BlockAlign
+        view.setUint16(offset, bytesPerSample * 8, true); offset += 2; // BitsPerSample
+        view.setUint32(offset, 0x64617461, false); offset += 4; // "data"
+        view.setUint32(offset, pcmData.byteLength, true); offset += 4; // Subchunk2Size
+
+        const dataBytes = new Uint8Array(wavBuffer, offset);
+        dataBytes.set(new Uint8Array(pcmData.buffer));
+
+        return new Blob([wavBuffer], { type: 'audio/wav' });
+    }
+
+    // --- Core TTS API Call ---
+
+    async function generateAudioUrl(prompt, retries = 0) {
+        const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: {
+                    voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } 
+                }
+            },
+            model: ttsModel
+        };
+
+        try {
+            const response = await fetch(ttsApiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                if (response.status === 429 && retries < 3) {
+                    const delay = Math.pow(2, retries) * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return generateAudioUrl(prompt, retries + 1);
+                }
+                throw new Error(`API error: ${response.status} ${response.statusText}`);
+            }
+
+            const result = await response.json();
+            const part = result?.candidates?.[0]?.content?.parts?.[0];
+            const audioData = part?.inlineData?.data;
+            const mimeType = part?.inlineData?.mimeType;
+
+            if (audioData && mimeType && mimeType.startsWith("audio/L16")) {
+                const sampleRateMatch = mimeType.match(/rate=(\d+)/);
+                const sampleRate = sampleRateMatch ? parseInt(sampleRateMatch[1], 10) : 24000;
+                
+                const pcmDataBuffer = base64ToArrayBuffer(audioData);
+                const pcm16 = new Int16Array(pcmDataBuffer);
+                const wavBlob = pcmToWav(pcm16, sampleRate);
+                
+                return URL.createObjectURL(wavBlob);
+            } else {
+                console.error("TTS response missing or invalid audio data structure:", result);
+                throw new Error("Invalid audio response from API.");
+            }
+
+        } catch (error) {
+            console.error("TTS Generation Failed:", error);
+            return null; 
+        }
+    }
+    
+    // --- Specific TTS Prompts ---
+    
+    async function getWelcomeAudio() {
+        const prompt = "Say loudly and cheerfully: Team Trionix welcomes you! The mission is loading now.";
+        return generateAudioUrl(prompt);
+    }
+
+    async function getPowersAudio() {
+        const prompt = `Say in an exciting, energetic voice: Greetings, future engineer! Let's explore the four secret weapons that make electric vehicles revolutionary. 
+        
+        Power 1: Instant Torque! Imagine a rocket launch. EVs deliver 100% of their power instantly, giving them mind-blowing acceleration right off the line! You're designing true performance. 
+        
+        Power 2: Regenerative Braking! When you hit the brakes, an EV motor turns into a powerful generator, capturing energy and putting it right back into the battery. It's like recharging while you slow down! 
+        
+        Power 3: Engineering Simplicity! Forget hundreds of moving parts. An EV motor has only about 20 components. This means incredible reliability, almost zero maintenance, and radical new design possibilities for the car body. 
+        
+        Power 4: The Skateboard Design! The heavy battery pack is placed low and flat across the entire floor, creating a low center of gravity. This gives EVs incredible stability, making them safer and cornering like true performance machines. It's a game-changer! Study these superpowers, and then it’s quiz time!`;
+        return generateAudioUrl(prompt);
+    }
+    
+    async function getConclusionAudio() {
+        const prompt = "Say proudly and congratulatorily: Congratulations from Team Trionix! You have passed the test and are now a real EV enthusiast. We look forward to seeing the future you build!";
+        return generateAudioUrl(prompt);
+    }
+    
+    // --- Stage 0: Welcome Logic (Initiated by tap) ---
+
+    function handleWelcomeStart() {
+        const audio = document.getElementById('ev-audio-welcome');
+        const startButton = document.getElementById('welcome-start-button');
+        
+        // Hide the button and update status text to show action is happening
+        startButton.disabled = true;
+        document.getElementById('welcome-status').textContent = 'Welcome audio playing...';
+
+        if (welcomeAudioUrl) {
+            audio.src = welcomeAudioUrl;
+
+            // Set up transition after audio ends
+            audio.onended = () => {
+                showStage(1);
+            };
+
+            // Play audio, which is now permitted because of the user tap
+            audio.play().catch(e => {
+                console.error("Audio playback failed after tap, moving to next stage:", e);
+                showStage(1); // Fallback to stage 1 if play fails
+            });
+        } else {
+            // Audio generation failed earlier, skip audio and proceed immediately
+            showStage(1); 
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        showStage(0);
+        const startButton = document.getElementById('welcome-start-button');
+        const statusText = document.getElementById('welcome-status');
+
+        // Pre-generate the welcome audio URL while the user is looking at Stage 0
+        statusText.textContent = 'Generating welcome voiceover...';
+        welcomeAudioUrl = await getWelcomeAudio();
+
+        if (welcomeAudioUrl) {
+            statusText.textContent = 'Welcome message loaded! Tap to begin.';
+            startButton.disabled = false;
+        } else {
+            statusText.textContent = 'Voiceover unavailable. Tap to begin.';
+            startButton.disabled = false;
+        }
+        
+        // Setup for Stage 1 input check
+        const nameInput = document.getElementById('nameInput');
+        nameInput.addEventListener('input', checkNameInput);
+    });
+
+    // --- General Stage Navigation ---
+
+    /** Shows the specified stage and hides all others. */
+    function showStage(stageIndex) {
+        currentStage = stageIndex;
+        // Stop powers audio if it was playing
+        document.getElementById('ev-audio-powers').pause();
+        isSpeakingPowers = false;
+
+        stages.forEach((id, index) => {
+            const element = document.getElementById(id);
+            if (element) {
+                element.classList.remove('active');
+                if (index === stageIndex) {
+                    element.classList.add('active');
+                }
+            }
+        });
+    }
+
+    // --- Stage 1: Name Input Logic ---
+
+    function checkNameInput() {
+        const nameInput = document.getElementById('nameInput');
+        const startButton = document.getElementById('start-button');
+        if (nameInput.value.trim().length > 2) {
+            startButton.disabled = false;
+        } else {
+            startButton.disabled = true;
+        }
+    }
+
+    function startLearning() {
+        userName = document.getElementById('nameInput').value.trim();
+        if (userName.length > 2) {
+            showStage(2);
+        } else {
+            document.getElementById('nameInput').placeholder = "Please enter your name to continue!";
+            document.getElementById('nameInput').classList.add('border-red-500');
+            setTimeout(() => { document.getElementById('nameInput').classList.remove('border-red-500'); }, 1000);
+        }
+    }
+
+    // --- Stage 2: Powers Voiceover Logic (Manual Click) ---
+    
+    async function playVoiceover() {
+        const audio = document.getElementById('ev-audio-powers');
+        const button = document.getElementById('voiceover-button');
+        const playIcon = document.getElementById('play-icon');
+        const spinner = document.getElementById('loading-spinner');
+        const voiceText = document.getElementById('voice-text');
+        const errorMessage = document.getElementById('voice-error-message');
+
+        errorMessage.classList.add('hidden'); 
+
+        if (isSpeakingPowers) {
+            // Stop logic
+            audio.pause();
+            audio.currentTime = 0;
+            isSpeakingPowers = false;
+            playIcon.classList.remove('hidden');
+            spinner.classList.add('hidden');
+            voiceText.textContent = powersAudioUrl ? 'Replay Powers Audio' : 'Listen to the Powers (Recommended)';
+            button.classList.remove('bg-red-500', 'hover:bg-red-600');
+            button.classList.add('bg-primary', 'hover:bg-green-500');
+            return;
+        }
+
+        if (powersAudioUrl) {
+            // Replay logic
+            isSpeakingPowers = true;
+            audio.play();
+            playIcon.classList.add('hidden');
+            voiceText.textContent = 'Stop Voiceover';
+            button.classList.remove('bg-primary', 'hover:bg-green-500');
+            button.classList.add('bg-red-500', 'hover:bg-red-600');
+            return;
+        }
+
+        // First time: Generate and play audio
+        button.disabled = true;
+        playIcon.classList.add('hidden');
+        spinner.classList.remove('hidden');
+        voiceText.textContent = 'Generating Exciting Audio...';
+
+        powersAudioUrl = await getPowersAudio();
+
+        if (powersAudioUrl) {
+            audio.src = powersAudioUrl;
+            
+            audio.onended = () => {
+                isSpeakingPowers = false;
+                playIcon.classList.remove('hidden');
+                voiceText.textContent = 'Replay Powers Audio';
+                button.classList.remove('bg-red-500', 'hover:bg-red-600');
+                button.classList.add('bg-primary', 'hover:bg-green-500');
+            };
+            
+            isSpeakingPowers = true;
+            audio.play();
+
+            button.disabled = false;
+            spinner.classList.add('hidden');
+            voiceText.textContent = 'Stop Voiceover';
+            button.classList.remove('bg-primary', 'hover:bg-green-500');
+            button.classList.add('bg-red-500', 'hover:bg-red-600');
+
+        } else {
+            // Error handling
+            button.disabled = false;
+            spinner.classList.add('hidden');
+            playIcon.classList.remove('hidden');
+            voiceText.textContent = 'Listen to the Powers (Recommended)';
+            errorMessage.textContent = 'Audio failed to load. Please try again.';
+            errorMessage.classList.remove('hidden');
+            powersAudioUrl = null; 
+        }
+    }
+
+
+    // --- Stage 3: Quiz Logic ---
+
+    function startQuiz() {
+        showStage(3);
+        renderQuiz();
+    }
+
+    function renderQuiz() {
+        const quizArea = document.getElementById('quiz-area');
+        quizArea.innerHTML = ''; 
+
+        quizQuestions.forEach((q, qIndex) => {
+            const qDiv = document.createElement('div');
+            qDiv.classList.add('p-3', 'bg-gray-800', 'rounded-lg', 'shadow-md');
+            qDiv.innerHTML = `<p class="font-bold mb-3 text-lg">${qIndex + 1}. ${q.question}</p>`;
+
+            const optionsDiv = document.createElement('div');
+            q.options.forEach((optionText, oIndex) => {
+                const option = document.createElement('div');
+                option.classList.add('quiz-option');
+                option.textContent = optionText;
+                option.setAttribute('data-q-index', qIndex);
+                option.setAttribute('data-o-index', oIndex);
+
+                if (q.userSelection === oIndex) {
+                    option.classList.add('selected');
+                }
+
+                option.addEventListener('click', () => selectOption(qIndex, oIndex));
+                optionsDiv.appendChild(option);
+            });
+            qDiv.appendChild(optionsDiv);
+            quizArea.appendChild(qDiv);
+        });
+        
+        checkQuizComplete();
+    }
+
+    function selectOption(qIndex, oIndex) {
+        quizQuestions[qIndex].userSelection = oIndex;
+        
+        const qElement = document.getElementById('quiz-area').children[qIndex];
+        const options = qElement.querySelectorAll('.quiz-option');
+        
+        options.forEach((opt, index) => {
+            opt.classList.remove('selected');
+            if (index === oIndex) {
+                opt.classList.add('selected');
+            }
+        });
+        
+        checkQuizComplete();
+    }
+
+    function checkQuizComplete() {
+        const submitButton = document.getElementById('submit-quiz');
+        const allAnswered = quizQuestions.every(q => q.userSelection !== null);
+        submitButton.disabled = !allAnswered;
+    }
+
+    function submitQuiz() {
+        let correctAnswers = 0;
+        let totalQuestions = quizQuestions.length;
+        
+        quizQuestions.forEach((q) => {
+            if (q.userSelection === q.answerIndex) { correctAnswers++; }
+        });
+
+        // Hide submit and replace it with a temporary check message
+        const submitButton = document.getElementById('submit-quiz');
+        const checkingMessage = document.createElement('div');
+        checkingMessage.classList.add('mt-4', 'p-3', 'rounded-lg', 'bg-gray-700', 'text-white', 'text-center', 'font-bold');
+        checkingMessage.textContent = "Checking results...";
+        submitButton.replaceWith(checkingMessage);
+
+
+        if (correctAnswers >= totalQuestions - 1) { 
+            setTimeout(() => {
+                checkingMessage.remove(); 
+                showCertificate();
+                playConclusionVoiceover();
+            }, 1500);
+        } else {
+            setTimeout(() => {
+                checkingMessage.remove(); 
+                // Restore submit button for visual replacement later
+                const quizArea = document.getElementById('quiz-area');
+                quizArea.after(submitButton);
+                
+                // Add a failure message and a retry button
+                const failMessage = document.createElement('div');
+                failMessage.classList.add('mt-4', 'p-3', 'rounded-lg', 'bg-red-900', 'text-white', 'text-center');
+                failMessage.innerHTML = `<p class="font-bold">You got ${correctAnswers}/${totalQuestions} correct.</p><p>Review the Superpowers and try again to earn your Enthusiast title!</p>`;
+                quizArea.after(failMessage);
+
+                const retryButton = document('button');
+                retryButton.classList.add('btn', 'mt-6', 'bg-yellow-500', 'hover:bg-yellow-600');
+                retryButton.textContent = 'Review & Retry';
+                retryButton.onclick = () => {
+                    quizQuestions.forEach(q => q.userSelection = null);
+                    failMessage.remove(); 
+                    
+                    // Reset quiz options appearance
+                    const options = document.querySelectorAll('.quiz-option');
+                    options.forEach(opt => {
+                        opt.classList.remove('correct', 'incorrect');
+                        opt.style.pointerEvents = 'auto';
+                    });
+                    
+                    // Restore original submit button
+                    retryButton.replaceWith(submitButton);
+                    submitButton.disabled = true;
+
+                    showStage(2); 
+                };
+                submitButton.replaceWith(retryButton);
+
+            }, 1500);
+            
+            // Lock options visually during the delay
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+        }
+    }
+
+    // --- Stage 4: Conclusion Logic ---
+
+    function showCertificate() {
+        document.getElementById('cert-name').textContent = userName.toUpperCase();
+        
+        const today = new Date();
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('cert-date').textContent = today.toLocaleDateString('en-US', options);
+
+        showStage(4);
+    }
+    
+    async function playConclusionVoiceover() {
+        const audio = document.getElementById('ev-audio-conclusion');
+        
+        try {
+            const url = await getConclusionAudio();
+            if (url) {
+                audio.src = url;
+                audio.play().catch(e => console.warn("Conclusion audio autoplay failed:", e));
+            }
+        } catch (e) {
+            console.error("Conclusion voiceover failed.");
+        }
+    }
+</script>
+
+</body>
+</html>
+
